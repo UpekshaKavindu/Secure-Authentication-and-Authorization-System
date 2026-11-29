@@ -5,10 +5,9 @@ on:
     branches: [ main, dev ]
   pull_request:
     branches: [ main, dev ]
-  workflow_dispatch:      # allows manual re-run from GitHub UI
+  workflow_dispatch:
 
 concurrency:
-  # Cancel in-flight runs on the same branch when a new commit lands
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
@@ -18,63 +17,62 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    # All `run` steps execute inside the backend folder.
+    defaults:
+      run:
+        working-directory: ./security-backend
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
+
+      - name: Cache Maven packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('security-backend/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
 
       - name: Make mvnw executable
         run: chmod +x mvnw
-        working-directory: ./security-backend/.mvn
 
       - name: Build + test + coverage
         env:
-          # Non-secret test overrides. Real secrets should NEVER be needed in CI —
-          # all integration tests run against Testcontainers, not Atlas.
           SPRING_PROFILES_ACTIVE: test
           JWT_ACCESS_SECRET: ci-test-secret-0123456789-0123456789-0123456789-0123
           JWT_REFRESH_SECRET: ci-test-secret-different-0123456789-0123456789-01
-          MONGO_URI: mongodb://placeholder:27017/test   # ignored by tests — Testcontainers overrides
+          MONGO_URI: mongodb://placeholder:27017/test
         run: ./mvnw -B -ntp verify -Dspring-boot.repackage.skip=true
-        working-directory: ./security-backend        # ← adjust if pom.xml is in a subdirectory (e.g. ./security-backend)
 
+      # upload-artifact does NOT respect working-directory.
+      # Paths must be relative to the repository root.
       - name: Upload JaCoCo coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-report
-          path: target/site/jacoco/
+          path: security-backend/target/site/jacoco/
           retention-days: 14
 
       - name: Upload surefire reports (on failure only)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: surefire-reports
-          path: target/surefire-reports/
+          path: security-backend/target/surefire-reports/
           retention-days: 14
 
       - name: Upload build artifact (jar) — only on main
         if: github.ref == 'refs/heads/main' && success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: security-backend-jar
-          path: target/*.jar
+          path: security-backend/target/*.jar
           retention-days: 7
-
-
-      - name: Locate mvnw
-        run: |
-          echo "Repo root contents:"
-          ls -la
-          echo "---"
-          echo "security-backend contents:"
-          ls -la security-backend/ || true
-          echo "---"
-          find . -name "mvnw" -type f
