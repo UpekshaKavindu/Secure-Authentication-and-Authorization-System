@@ -75,6 +75,9 @@ public class AuthService {
         }catch(DuplicateKeyException ex){
             throw new AppExceptions.EmailAlreadyExistsException("Email already exists");
         }
+        if (requireEmailVerification) {
+            sendVerificationEmail(user);   // ← add this
+        }
     }
 
     private void sendVerificationEmail(User user) {
@@ -142,7 +145,7 @@ public class AuthService {
 
             // Create tokens
             String accessToken = jwtService.generateAccessToken(user.getEmail());
-            String refreshTokenStr = jwtService.generateRefreshToken(user.getEmail());  // JWT-based refresh token
+            //String refreshTokenStr = jwtService.generateRefreshToken(user.getEmail());  // JWT-based refresh token
             RefreshToken refreshTokenEntity = refreshTokenService.createRefreshToken(user);
 
 

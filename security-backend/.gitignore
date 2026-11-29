@@ -31,3 +31,80 @@ build/
 
 ### VS Code ###
 .vscode/
+
+.env
+.env.*
+!.env.example
+
+# ─── Environment & secrets (CRITICAL — do not remove) ──────────────
+
+*.pem
+*.key
+*.p12
+*.jks
+application.properties
+application-local.yml
+application-prod.properties
+application-prod.yml
+application-test.properties
+
+# If you use Spring config outside application.properties:
+**/secrets/
+**/config/local/
+!**/config/local/README.md
+
+# ─── Build output ───────────────────────────────────────────────────
+out/
+bin/
+*.class
+*.jar
+*.war
+*.original
+
+# ─── Maven / Gradle wrappers (partial — keep wrapper jars) ──────────
+.mvn/timing.properties
+.gradle/
+gradle-app.setting
+!gradle-wrapper.jar
+
+# ─── Test & coverage reports (regenerable) ──────────────────────────
+surefire-reports/
+failsafe-reports/
+jacoco.exec
+jacoco-*.exec
+*.dump
+*.dumpstream
+**/target/site/jacoco/
+
+# ─── IDE — VS Code / Eclipse / NetBeans ─────────────────────────────
+.settings/
+.apt_generated/
+
+# ─── OS noise ───────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+
+# ─── Logs ───────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+# ─── Temp / Office lock files (you had these in the repo!) ──────────
+~$*
+*.tmp
+*.swp
+*.swo
+*.bak
+*.orig
+
+# ─── Docker (if you later add a Dockerfile) ─────────────────────────
+# Keep Dockerfile and docker-compose.yml — only ignore local overrides
+docker-compose.override.yml
+.docker/
+
+# ─── Misc ───────────────────────────────────────────────────────────
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
