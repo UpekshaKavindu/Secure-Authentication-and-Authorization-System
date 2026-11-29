@@ -31,7 +31,7 @@ jobs:
 
       - name: Make mvnw executable
         run: chmod +x mvnw
-        working-directory: ./security-backend
+        working-directory: ./security-backend/.mvn
 
       - name: Build + test + coverage
         env:
