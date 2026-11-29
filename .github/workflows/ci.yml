@@ -67,3 +67,14 @@ jobs:
           name: security-backend-jar
           path: target/*.jar
           retention-days: 7
+
+
+      - name: Locate mvnw
+        run: |
+          echo "Repo root contents:"
+          ls -la
+          echo "---"
+          echo "security-backend contents:"
+          ls -la security-backend/ || true
+          echo "---"
+          find . -name "mvnw" -type f
