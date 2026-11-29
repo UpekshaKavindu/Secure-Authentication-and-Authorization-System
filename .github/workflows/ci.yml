@@ -41,7 +41,7 @@ jobs:
           JWT_REFRESH_SECRET: ci-test-secret-different-0123456789-0123456789-01
           MONGO_URI: mongodb://placeholder:27017/test   # ignored by tests — Testcontainers overrides
         run: ./mvnw -B -ntp verify -Dspring-boot.repackage.skip=true
-        working-directory: .        # ← adjust if pom.xml is in a subdirectory (e.g. ./security-backend)
+        working-directory: ./security-backend        # ← adjust if pom.xml is in a subdirectory (e.g. ./security-backend)
 
       - name: Upload JaCoCo coverage
         if: always()
