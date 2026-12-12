@@ -80,7 +80,7 @@ public class AuthService {
         }
     }
 
-    private void sendVerificationEmail(User user) {
+     void sendVerificationEmail(User user) {
         VerificationToken token = emailVerificationService.createVerificationToken(user);
         try {
             mailService.sendVerificationEmail(user.getEmail(), user.getFirstName(), token.getToken());
