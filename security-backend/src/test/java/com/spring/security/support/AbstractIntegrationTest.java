@@ -58,6 +58,7 @@ public abstract class AbstractIntegrationTest {
         r.add("spring.mail.password", () -> "");
         r.add("spring.mail.properties.mail.smtp.auth", () -> "false");
         r.add("spring.mail.properties.mail.smtp.starttls.enable", () -> "false");
+        r.add("spring.mail.properties.mail.smtp.starttls.required", () -> "false");
         r.add("app.mail.from", () -> "test@example.com");
         r.add("app.frontend.base-url", () -> "http://localhost:5173");
 
