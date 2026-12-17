@@ -8,21 +8,24 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Testcontainers
+
 public abstract class AbstractIntegrationTest {
 
-    @Container
+
     static final MongoDBContainer MONGO =
             new MongoDBContainer(DockerImageName.parse("mongo:7.0"));
 
     static GreenMail SMTP;
     static {
+        MONGO.start();
         SMTP = new GreenMail(new ServerSetup(3025, "127.0.0.1", ServerSetup.PROTOCOL_SMTP));
         SMTP.start();
+        Runtime.getRuntime().addShutdownHook(
+                new Thread(() -> SMTP.stop())
+        );
     }
 
     @DynamicPropertySource
@@ -65,8 +68,8 @@ public abstract class AbstractIntegrationTest {
         r.add("app.rate-limit.trusted-proxies", () -> "");
     }
 
-    @PreDestroy
-    void shutdownSmtp() {
-        SMTP.stop();
-    }
+//    @PreDestroy
+//    void shutdownSmtp() {
+//        SMTP.stop();
+//    }
 }
