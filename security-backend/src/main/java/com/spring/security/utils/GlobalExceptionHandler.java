@@ -19,6 +19,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -68,17 +69,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ApiError> handleBadCredentials(
+    public ResponseEntity<String> handleBadCredentials(
             BadCredentialsException ex, HttpServletRequest request) {
-        // FIX: "email exist/not exist" attacker ට reveal නොකිරීමට generic message
-        return build(HttpStatus.UNAUTHORIZED, "Unauthorized", "Invalid email or password", null, request);
+        return buildLoginError();
     }
 
     @ExceptionHandler({UsernameNotFoundException.class, UserNotFoundException.class})
-    public ResponseEntity<ApiError> handleUserNotFound(
+    public ResponseEntity<String> handleUserNotFound(
             RuntimeException ex, HttpServletRequest request) {
         // FIX: User exists ද නැද්ද reveal නොකරන්න same message
-        return build(HttpStatus.UNAUTHORIZED, "Unauthorized", "Invalid email or password", null, request);
+        return buildLoginError();
     }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -100,6 +100,20 @@ public class GlobalExceptionHandler {
             MissingRequestHeaderException ex, HttpServletRequest request) {
         return build(HttpStatus.BAD_REQUEST, "Bad Request",
                 "Required header '" + ex.getHeaderName() + "' is missing", null, request);
+    }
+
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParameter(
+            MissingServletRequestParameterException ex,
+            HttpServletRequest request) {
+
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "Bad Request",
+                "Required parameter '" + ex.getParameterName() + "' is missing",
+                null,
+                request
+        );
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -157,6 +171,13 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(apiError, status);
     }
 
+    private ResponseEntity<String> buildLoginError() {
+        return ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .body(LOGIN_ERROR_RESPONSE);
+    }
+
     @ExceptionHandler(DisabledException.class)
     public ResponseEntity<ApiError> handleDisabled(
             DisabledException ex, HttpServletRequest request) {
@@ -164,4 +185,14 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.FORBIDDEN, "Account Not Verified",
                 "Please verify your email before logging in", null, request);
     }
+
+    private static final String LOGIN_ERROR_RESPONSE = """
+        {
+          "status":401,
+          "error":"Unauthorized",
+          "message":"Invalid email or password",
+          "details":null,
+          "path":"/api/auth/login"
+        }
+        """;
 }

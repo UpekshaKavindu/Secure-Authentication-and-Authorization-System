@@ -54,6 +54,7 @@ public class SecurityConfig {
                                 csp.policyDirectives("default-src 'self'"))
                         .frameOptions(frame -> frame.sameOrigin())
                         .xssProtection(xss -> xss.disable())
+                        .contentTypeOptions(cto -> {})
                 )
                 .headers(headers -> headers
                         .httpStrictTransportSecurity(hsts ->

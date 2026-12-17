@@ -46,7 +46,7 @@ public abstract class AbstractIntegrationTest {
 
         // ---- Cookies: non-secure so plain-HTTP test client can send them ----
         r.add("app.cookie.secure", () -> "false");
-        r.add("app.cookie.same-site", () -> "Lax");
+        r.add("app.cookie.same-site", () -> "Strict");
 
         // ---- Mail → Greenmail ----
         r.add("spring.mail.host", () -> "127.0.0.1");

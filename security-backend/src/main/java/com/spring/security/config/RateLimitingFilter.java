@@ -47,6 +47,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 .addLimit(limit -> limit.capacity(10).refillGreedy(10, Duration.ofMinutes(1)))
                 .build();
     }
+    public void clearBuckets() {
+        buckets.invalidateAll();
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -65,7 +68,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
                 response.setContentType("application/json");
                 response.setHeader("Retry-After", "60");
                 response.getWriter().write(
-                        "{\"error\":\"Too Many Requests\",\"message\":\"Try again in a minute.\"}"
+                        "{\"success\":false,\"error\":\"Too Many Requests\",\"message\":\"Try again in a minute.\"}"
                 );
                 return;
             }
